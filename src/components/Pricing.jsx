@@ -70,41 +70,41 @@ export default function Pricing() {
         </div>
       </div>
 
-      <div className="max-w-[1720px] mx-auto px-5 md:px-[112px]">
-        <h2 className="mt-28 text-center text-[34px] sm:text-[58px] font-bold text-slate-800">
+      <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[88px]">
+        <h2 className="mt-20 sm:mt-28 text-center text-[32px] sm:text-[50px] xl:text-[58px] font-bold text-slate-800">
           <span className="text-[#1E3A8A]">Transparent</span> <span className="text-[#2563EB]">Pricing,</span> No Hidden Charges
         </h2>
 
-        <div className="mt-16 text-center"><MarketToggle value={market} onChange={setMarket} /></div>
+        <div className="mt-12 sm:mt-16 text-center"><MarketToggle value={market} onChange={setMarket} /></div>
 
-        <div key={market} className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-7 animate-fadeUp">
+        <div key={market} className="mt-10 grid sm:grid-cols-2 xl:grid-cols-4 gap-6 xl:gap-7 animate-fadeUp">
           {PRICES[market].map(({ icon: Icon, title, desc, prefix, value, suffix }) => (
-            <div key={title} className="rounded-[40px] bg-white/70 border border-[#dbe5f7] p-9 flex flex-col min-h-[350px] shadow-[0_10px_30px_rgba(37,99,235,0.06)] hover:shadow-[0_16px_40px_rgba(37,99,235,0.14)] transition">
-              <div className="flex items-center gap-5">
-                <span className="w-[68px] h-[68px] rounded-2xl bg-[#E8EEFC] flex items-center justify-center shrink-0">
-                  <Icon className="w-8 h-8 text-[#1E3A8A]" strokeWidth={1.6} />
+            <div key={title} className="rounded-[32px] sm:rounded-[40px] bg-white/70 border border-[#dbe5f7] p-7 sm:p-8 flex flex-col min-h-[310px] sm:min-h-[340px] shadow-[0_10px_30px_rgba(37,99,235,0.06)] hover:shadow-[0_16px_40px_rgba(37,99,235,0.14)] transition min-w-0">
+              <div className="flex items-center gap-4">
+                <span className="w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] rounded-2xl bg-[#E8EEFC] flex items-center justify-center shrink-0">
+                  <Icon className="w-7 h-7 sm:w-8 sm:h-8 text-[#1E3A8A]" strokeWidth={1.6} />
                 </span>
-                <h3 className="text-[21px] sm:text-[23px] font-bold text-[#1E3A8A]">{title}</h3>
+                <h3 className="text-[19px] sm:text-[22px] font-bold text-[#1E3A8A] leading-snug">{title}</h3>
               </div>
-              <p className="mt-8 text-[18px] sm:text-[19px] text-slate-600 leading-relaxed">{desc}</p>
+              <p className="mt-6 sm:mt-8 text-[17px] sm:text-[18px] text-slate-600 leading-relaxed">{desc}</p>
               <div className="mt-auto pt-8 flex items-end text-[#1E3A8A] tabular">
-                {prefix && <span className="text-[30px] font-bold mb-2 mr-0.5">{prefix}</span>}
-                <span className="text-[88px] font-bold leading-none tracking-tight">{value}</span>
-                {suffix && <span className="text-[30px] font-bold mb-2 ml-1">{suffix}</span>}
+                {prefix && <span className="text-[24px] sm:text-[28px] font-bold mb-2 mr-0.5">{prefix}</span>}
+                <span className="text-[64px] sm:text-[74px] 2xl:text-[84px] font-bold leading-none tracking-tight">{value}</span>
+                {suffix && <span className="text-[24px] sm:text-[28px] font-bold mb-2 ml-1">{suffix}</span>}
               </div>
             </div>
           ))}
         </div>
 
         {/* PRIME banner */}
-        <div className="mt-10 rounded-[40px] border-2 border-[#1d4ed8]/70 bg-[radial-gradient(80%_120%_at_30%_50%,#0b1d4a_0%,#05070C_70%)] shadow-[0_25px_50px_rgba(37,99,235,0.25)] px-8 sm:px-16 py-12 grid grid-cols-1 xl:grid-cols-[auto_1fr] gap-10 xl:gap-16 items-center">
-          <div className="flex items-end gap-8 flex-wrap xl:flex-nowrap">
-            <div>
-              <div className="flex items-center justify-between w-[310px]">
-                <span className="gold-text text-[38px] font-extrabold tracking-tight">SAMCO</span>
-                <Crown className="w-7 h-7 text-amber-300" fill="#FCD34D" />
+        <div className="mt-10 rounded-[32px] sm:rounded-[40px] border-2 border-[#1d4ed8]/70 bg-[radial-gradient(80%_120%_at_30%_50%,#0b1d4a_0%,#05070C_70%)] shadow-[0_25px_50px_rgba(37,99,235,0.25)] px-6 sm:px-12 xl:px-16 py-10 sm:py-12 grid grid-cols-1 xl:grid-cols-[auto_1fr] gap-8 xl:gap-16 items-center">
+          <div className="flex items-end gap-6 sm:gap-8 flex-wrap xl:flex-nowrap min-w-0">
+            <div className="max-w-full">
+              <div className="flex items-center justify-between w-full max-w-[290px] gap-4">
+                <span className="gold-text text-[32px] sm:text-[38px] font-extrabold tracking-tight">SAMCO</span>
+                <Crown className="w-7 h-7 text-amber-300 shrink-0" fill="#FCD34D" />
               </div>
-              <div className="gold-text text-[78px] sm:text-[96px] font-extrabold leading-[.9] tracking-tight">PRIME</div>
+              <div className="gold-text text-[58px] sm:text-[80px] xl:text-[92px] font-extrabold leading-[.9] tracking-tight">PRIME</div>
             </div>
             <div className="relative mb-3">
               <button

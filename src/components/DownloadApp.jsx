@@ -28,28 +28,28 @@ function StoreButton({ store }) {
 
 export default function DownloadApp() {
   return (
-    <section id="support" className="bg-ice px-4 sm:px-5 md:px-[108px] pt-10 pb-20 sm:pb-36 overflow-hidden">
-      <div className="max-w-[1680px] mx-auto rounded-[32px] sm:rounded-[60px] overflow-hidden bg-[linear-gradient(125deg,#040B24_0%,#091E5E_65%,#0D2D8A_100%)] shadow-[0_30px_60px_rgba(4,11,36,0.25)] grid grid-cols-1 lg:grid-cols-[55%_45%] relative">
+    <section id="support" className="bg-ice px-4 sm:px-6 md:px-12 xl:px-[88px] pt-10 pb-20 sm:pb-32 overflow-hidden">
+      <div className="max-w-[1680px] mx-auto rounded-[32px] sm:rounded-[56px] overflow-hidden bg-[linear-gradient(125deg,#040B24_0%,#091E5E_65%,#0D2D8A_100%)] shadow-[0_30px_60px_rgba(4,11,36,0.25)] grid grid-cols-1 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] relative">
         <div className="absolute right-[10%] top-[20%] max-w-full w-[500px] h-[400px] rounded-full bg-blue-500/30 blur-[120px] pointer-events-none" />
-        <div className="relative p-6 sm:p-[70px]">
-          <h2 className="text-[38px] sm:text-[62px] font-bold leading-[1.18] text-white">
+        <div className="relative p-6 sm:p-12 xl:p-[64px] min-w-0">
+          <h2 className="text-[32px] sm:text-[48px] xl:text-[58px] font-bold leading-[1.18] text-white">
             Download the Samco App <span className="grad-title">Today!</span>
           </h2>
-          <p className="mt-8 max-w-[700px] text-[18px] sm:text-[23px] leading-relaxed text-[#CBD5E1]">
+          <p className="mt-6 sm:mt-8 max-w-[700px] text-[17px] sm:text-[21px] leading-relaxed text-[#CBD5E1]">
             Experience seamless investing and trading at your fingertips. Stay updated, explore expert recommendations, and manage your portfolio anytime, anywhere.
           </p>
-          <div className="mt-14 flex flex-wrap gap-8">
+          <div className="mt-10 sm:mt-14 flex flex-wrap gap-5 sm:gap-8">
             <StoreButton store="play" />
             <StoreButton store="apple" />
           </div>
         </div>
 
-        <div className="relative h-[420px] sm:h-[600px] hidden md:block">
-          <div className="absolute left-[2%] top-[150px] -rotate-[8deg] origin-bottom">
-            <Phone scale={1.1} time="11:38"><SplashScreen /></Phone>
+        <div className="relative h-[480px] xl:h-[580px] hidden lg:block min-w-0">
+          <div className="absolute left-[4%] top-[145px] -rotate-[8deg] origin-bottom">
+            <Phone scale={0.96} time="11:38"><SplashScreen /></Phone>
           </div>
-          <div className="absolute left-[42%] top-[60px] rotate-[6deg] z-10 origin-bottom">
-            <Phone scale={1.1}><USPicksScreen showTabBar /></Phone>
+          <div className="absolute right-[4%] top-[60px] rotate-[6deg] z-10 origin-bottom">
+            <Phone scale={0.96}><USPicksScreen showTabBar /></Phone>
           </div>
         </div>
       </div>

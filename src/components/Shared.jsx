@@ -68,18 +68,18 @@ export function MarketToggle({ value, onChange }) {
     { id: 'US', label: 'US Stock Market', Flag: USFlag },
   ]
   return (
-    <div className="inline-flex bg-white border border-[#E2E8F0] rounded-full p-1 shadow-sm">
+    <div className="inline-flex max-w-full bg-white border border-[#E2E8F0] rounded-full p-1 shadow-sm">
       {tabs.map(({ id, label, Flag }) => {
         const active = value === id
         return (
           <button
             key={id}
             onClick={() => onChange(id)}
-            className={`flex items-center gap-2.5 rounded-full px-4 sm:px-6 py-2.5 text-sm sm:text-[17px] font-semibold transition-all duration-300 ${
+            className={`flex items-center gap-1.5 sm:gap-2.5 rounded-full px-3 sm:px-6 py-2 sm:py-2.5 text-[12px] sm:text-[17px] font-semibold whitespace-nowrap transition-all duration-300 ${
               active ? 'bg-[#1E3A8A] text-white shadow-lg shadow-blue-900/30' : 'text-slate-700 hover:text-blue-700'
             }`}
           >
-            <Flag className="w-6 h-6 sm:w-8 sm:h-8" />
+            <Flag className="w-5 h-5 sm:w-8 sm:h-8 shrink-0" />
             {label}
           </button>
         )

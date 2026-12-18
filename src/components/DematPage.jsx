@@ -129,7 +129,7 @@ function LeadCard({ onStartKyc }) {
   }
 
   return (
-    <div className="relative rounded-[32px] border border-white/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0.06)_45%,rgba(255,255,255,0.03)_100%)] backdrop-blur-xl shadow-[0_30px_60px_rgba(0,0,0,0.3)] px-8 sm:px-10 pt-11 pb-12 text-white">
+    <div className="relative rounded-[28px] sm:rounded-[32px] border border-white/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0.06)_45%,rgba(255,255,255,0.03)_100%)] backdrop-blur-xl shadow-[0_30px_60px_rgba(0,0,0,0.3)] px-5 sm:px-9 pt-9 sm:pt-11 pb-10 sm:pb-12 text-white min-w-0">
       {step === 'mobile' && (
         <form onSubmit={sendOtp} className="animate-fadeUp">
           <h2 className="text-center text-[26px] sm:text-[32px] font-semibold leading-snug">Trade Smarter with Free Recommendations</h2>
@@ -352,11 +352,11 @@ function ReviewCarousel() {
         <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${(i * 100) / perView}%)` }}>
           {REVIEWS.map((r, k) => (
             <div key={r.name} className="shrink-0 px-[10px]" style={{ width: `${100 / perView}%` }}>
-              <figure className="h-full min-h-[440px] rounded-[56px] bg-white border border-slate-200 px-8 pt-6 pb-10">
-                <figcaption className="flex items-center gap-6 text-[26px] font-bold text-black">
-                  <Avatar i={k} size={64} className="shrink-0" /> <span className="whitespace-nowrap">{r.name}</span>
+              <figure className="h-full min-h-[380px] sm:min-h-[430px] rounded-[36px] sm:rounded-[48px] bg-white border border-slate-200 px-6 sm:px-8 pt-6 pb-8 sm:pb-10">
+                <figcaption className="flex items-center gap-4 sm:gap-5 text-[21px] sm:text-[25px] font-bold text-black min-w-0">
+                  <Avatar i={k} size={58} className="shrink-0" /> <span className="truncate">{r.name}</span>
                 </figcaption>
-                <blockquote className="mt-9 text-[21px] leading-[1.6] text-[#1D5EF0]">{r.text}</blockquote>
+                <blockquote className="mt-7 sm:mt-9 text-[17px] sm:text-[20px] leading-[1.6] text-[#1D5EF0]">{r.text}</blockquote>
               </figure>
             </div>
           ))}
@@ -373,55 +373,55 @@ function ReviewCarousel() {
 
 export default function DematPage({ onStartKyc }) {
   const [faq, setFaq] = useState(null)
-  const scale = useResponsiveScale(1.05, 0.8, 1024)
+  const scale = useResponsiveScale(1.0, 0.78, 1280)
 
   return (
-    <div className="bg-[#E8EAEE]">
+    <div className="bg-[#E8EAEE] overflow-x-hidden">
       {/* Hero */}
       <section className="relative overflow-hidden bg-[radial-gradient(70%_60%_at_45%_0%,#1a2f8a_0%,transparent_70%),linear-gradient(180deg,#040A1E_0%,#0c1a5c_50%,#1a3aa8_100%)] text-white">
-        <div className="max-w-[1720px] mx-auto px-5 md:px-[138px] pt-10">
-          <a href="#/" aria-label="Back to home" className="inline-block scale-[1.25] origin-left"><Logo /></a>
+        <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[104px] pt-8 sm:pt-10">
+          <a href="#/" aria-label="Back to home" className="inline-block sm:scale-[1.18] origin-left"><Logo /></a>
         </div>
-        <div className="max-w-[1720px] mx-auto px-5 md:px-[138px] pt-14 pb-20 grid grid-cols-1 lg:grid-cols-[1fr_520px] gap-10 xl:gap-14 items-start">
-          <div className="pt-6">
-            <h1 className="text-[38px] sm:text-[62px] font-semibold leading-[1.35]">
+        <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[104px] pt-10 sm:pt-14 pb-16 sm:pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_500px] gap-10 xl:gap-14 items-start">
+          <div className="pt-2 sm:pt-6 min-w-0">
+            <h1 className="text-[34px] sm:text-[50px] xl:text-[58px] font-semibold leading-[1.28]">
               Open Free Trading &amp;<br className="hidden sm:block" /> Demat Account with <span className="text-[#C7D2FE]">Samco</span>
             </h1>
-            <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[22px] sm:text-[30px]">
+            <p className="mt-5 sm:mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[20px] sm:text-[26px] xl:text-[30px]">
               {['Equity', 'Options', 'Futures', 'ETF'].map((t, k) => (
-                <span key={t} className="flex items-center gap-4">{k > 0 && <span className="w-2.5 h-2.5 rounded-full border-2 border-white/80" />}{t}</span>
+                <span key={t} className="flex items-center gap-3 sm:gap-4">{k > 0 && <span className="w-2.5 h-2.5 rounded-full border-2 border-white/80" />}{t}</span>
               ))}
             </p>
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-[1.25fr_0.8fr_1.4fr] gap-6 xl:gap-8 max-w-[940px]">
-              <div className="rounded-[24px] border border-white/40 px-7 py-6 text-center">
-                <div className="text-[52px] font-semibold leading-none">₹0</div>
-                <p className="mt-4 text-[21px] text-white/90 leading-snug">A/c Opening, AMC*, IPO &amp; Mutual Funds</p>
+            <div className="mt-9 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-5 xl:gap-7 max-w-[920px]">
+              <div className="rounded-[24px] border border-white/40 px-5 xl:px-7 py-6 text-center">
+                <div className="text-[44px] xl:text-[52px] font-semibold leading-none">₹0</div>
+                <p className="mt-4 text-[17px] xl:text-[20px] text-white/90 leading-snug">A/c Opening, AMC*, IPO &amp; Mutual Funds</p>
               </div>
-              <div className="rounded-[24px] border border-white/40 px-7 py-6 text-center">
-                <div className="text-[52px] font-semibold leading-none">₹20*</div>
-                <p className="mt-4 text-[21px] text-white/90 leading-snug">Brokerage on all trades</p>
+              <div className="rounded-[24px] border border-white/40 px-5 xl:px-7 py-6 text-center">
+                <div className="text-[44px] xl:text-[52px] font-semibold leading-none">₹20*</div>
+                <p className="mt-4 text-[17px] xl:text-[20px] text-white/90 leading-snug">Brokerage on all trades</p>
               </div>
-              <div className="relative rounded-[24px] border-2 border-[#4F9DFF] shadow-[0_0_24px_rgba(79,157,255,.35)] px-6 py-6 text-center">
-                <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0ECFF] border border-[#4F9DFF] px-3 py-0.5 text-[17px] font-semibold text-[#1D4ED8]">Limited Offer</span>
-                <div className="text-[52px] font-semibold leading-none">Free</div>
-                <p className="mt-4 text-[21px] text-white/90 leading-snug">Recommendations valid till 31st December 2026.</p>
+              <div className="relative rounded-[24px] border-2 border-[#4F9DFF] shadow-[0_0_24px_rgba(79,157,255,.35)] px-5 py-6 text-center">
+                <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0ECFF] border border-[#4F9DFF] px-3 py-0.5 text-[15px] xl:text-[17px] font-semibold text-[#1D4ED8]">Limited Offer</span>
+                <div className="text-[44px] xl:text-[52px] font-semibold leading-none">Free</div>
+                <p className="mt-4 text-[17px] xl:text-[20px] text-white/90 leading-snug">Recommendations valid till 31st December 2026.</p>
               </div>
             </div>
-            <p className="mt-6 text-[16px] text-white/60">*₹0 AMC applicable for the first year only.</p>
+            <p className="mt-6 text-[15px] sm:text-[16px] text-white/60">*₹0 AMC applicable for the first year only.</p>
           </div>
           <LeadCard onStartKyc={onStartKyc} />
         </div>
 
         {/* How to open */}
-        <div className="max-w-[1720px] mx-auto px-5 md:px-[138px] pb-24">
-          <h2 className="text-center text-[34px] sm:text-[50px] font-semibold">How to Open a Demat Account</h2>
-          <ol className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+        <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[104px] pb-20 sm:pb-24">
+          <h2 className="text-center text-[32px] sm:text-[46px] xl:text-[50px] font-semibold">How to Open a Demat Account</h2>
+          <ol className="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-7">
             {STEPS.map(({ icon: Icon, title, desc }, k) => (
-              <li key={title} className="relative glass-dark rounded-[28px] p-7 hover:-translate-y-1 transition">
-                <span className="absolute top-6 right-7 text-[40px] font-bold text-white/10 tabular">0{k + 1}</span>
-                <span className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center"><Icon className="w-8 h-8 text-[#1D4ED8]" strokeWidth={1.6} /></span>
-                <h3 className="mt-6 text-[23px] font-semibold">{title}</h3>
-                <p className="mt-3 text-[18px] text-white/80 leading-relaxed">{desc}</p>
+              <li key={title} className="relative glass-dark rounded-[28px] p-6 sm:p-7 hover:-translate-y-1 transition min-w-0">
+                <span className="absolute top-6 right-7 text-[36px] xl:text-[40px] font-bold text-white/10 tabular">0{k + 1}</span>
+                <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white flex items-center justify-center"><Icon className="w-7 h-7 sm:w-8 sm:h-8 text-[#1D4ED8]" strokeWidth={1.6} /></span>
+                <h3 className="mt-6 text-[20px] sm:text-[22px] font-semibold">{title}</h3>
+                <p className="mt-3 text-[16px] sm:text-[18px] text-white/80 leading-relaxed">{desc}</p>
               </li>
             ))}
           </ol>
@@ -431,22 +431,22 @@ export default function DematPage({ onStartKyc }) {
       {/* Documents required */}
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#2f7dff_0%,#1d5ef0_35%,#1435b8_60%,#0a1a5c_100%)] text-white">
         <Dunes />
-        <div className="relative max-w-[1720px] mx-auto px-5 md:px-[184px] py-28 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-14 items-center">
-          <div>
-            <h2 className="text-[34px] sm:text-[54px] font-semibold leading-[1.4] max-w-[760px]">Documents Required for a Demat Account</h2>
-            <ul className="mt-12 space-y-14">
+        <div className="relative max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[132px] py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-12 items-center">
+          <div className="min-w-0">
+            <h2 className="text-[32px] sm:text-[48px] xl:text-[54px] font-semibold leading-[1.35] max-w-[760px]">Documents Required for a Demat Account</h2>
+            <ul className="mt-10 sm:mt-12 space-y-10 sm:space-y-14">
               {DOCS.map(({ icon: Icon, title, desc }) => (
-                <li key={title} className="flex gap-7">
-                  <span className="w-20 h-20 shrink-0 rounded-xl bg-white flex items-center justify-center"><Icon className="w-10 h-10 text-[#1D4ED8]" strokeWidth={1.6} /></span>
-                  <div>
-                    <h3 className="text-[26px] sm:text-[31px] font-semibold">{title}</h3>
-                    <p className="mt-2 text-[18px] sm:text-[22px] text-white/90">{desc}</p>
+                <li key={title} className="flex gap-5 sm:gap-7">
+                  <span className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl bg-white flex items-center justify-center"><Icon className="w-8 h-8 sm:w-10 sm:h-10 text-[#1D4ED8]" strokeWidth={1.6} /></span>
+                  <div className="min-w-0">
+                    <h3 className="text-[22px] sm:text-[28px] xl:text-[31px] font-semibold">{title}</h3>
+                    <p className="mt-2 text-[16px] sm:text-[20px] xl:text-[22px] text-white/90">{desc}</p>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="relative hidden md:block" style={{ width: 300 * scale * 1.5, height: 620 * scale * 1.12 }}>
+          <div className="relative hidden md:block mx-auto" style={{ width: 300 * scale * 1.48, height: 620 * scale * 1.1 }}>
             <div className="absolute right-0 top-0"><Phone scale={scale} time="12:11"><USPicksScreen /></Phone></div>
             <div className="absolute left-0 top-[18%]"><Phone scale={scale * 0.85} time="12:11"><OrderScreen /></Phone></div>
           </div>
@@ -454,14 +454,14 @@ export default function DematPage({ onStartKyc }) {
       </section>
 
       {/* Reviews */}
-      <section className="py-20">
-        <h2 className="text-center text-[38px] sm:text-[54px] font-bold text-[#1D5EF0]">What Our Clients Say</h2>
-        <div className="max-w-[1760px] mx-auto px-5 md:px-[140px] mt-12"><ReviewCarousel /></div>
+      <section className="py-16 sm:py-20">
+        <h2 className="text-center text-[32px] sm:text-[48px] xl:text-[54px] font-bold text-[#1D5EF0] px-4">What Our Clients Say</h2>
+        <div className="max-w-[1760px] mx-auto px-5 md:px-12 xl:px-[104px] mt-10 sm:mt-12"><ReviewCarousel /></div>
       </section>
 
       {/* FAQ */}
-      <section className="bg-[#0335D6] rounded-t-[80px] text-white">
-        <div className="max-w-[1720px] mx-auto px-5 md:px-[136px] pt-24 pb-24">
+      <section className="bg-[#0335D6] rounded-t-[48px] sm:rounded-t-[80px] text-white">
+        <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[104px] pt-16 sm:pt-24 pb-20 sm:pb-24">
           <h2 className="text-center text-[34px] sm:text-[54px] font-medium">Know more about Demat Account</h2>
           <ul className="mt-8">
             {FAQ.map(({ q, a }, k) => {

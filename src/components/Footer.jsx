@@ -52,7 +52,7 @@ export default function Footer() {
 
   return (
     <footer id="contact" className="bg-slatebg text-[#334155] overflow-hidden">
-      <div className="max-w-[1720px] mx-auto px-5 md:px-[132px] pt-24 pb-10">
+      <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[104px] pt-16 sm:pt-24 pb-10">
         {/* Directory */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
           {Object.entries(COLUMNS).map(([head, items]) => (

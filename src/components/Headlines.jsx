@@ -35,24 +35,24 @@ export default function Headlines() {
         <span className="text-[#2563EB]">Samco</span> Making Headlines
       </h2>
 
-      <div className="relative max-w-[1660px] mx-auto mt-12 px-4 sm:px-[90px]">
-        <ArrowBtn dir="left" onClick={() => setPage((p) => (p - 1 + pages) % pages)} className="absolute left-2 sm:left-8 top-1/2 -translate-y-1/2 z-10" />
+      <div className="relative max-w-[1660px] mx-auto mt-12 px-4 sm:px-14 xl:px-[88px]">
+        <ArrowBtn dir="left" onClick={() => setPage((p) => (p - 1 + pages) % pages)} className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-10" />
         <div className="overflow-hidden">
           <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(-${page * 100}%)` }}>
             {Array.from({ length: pages }).map((_, pi) => (
-              <div key={pi} className="w-full shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 px-2 py-2">
+              <div key={pi} className="w-full shrink-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 xl:gap-8 px-2 py-2">
                 {NEWS.slice(pi * perPage, pi * perPage + perPage).map((n) => (
-                  <a key={n.title} href="#" className="group rounded-[32px] bg-white border border-slate-100 p-6 min-h-[288px] flex flex-col shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(37,99,235,0.12)] transition">
+                  <a key={n.title} href="#" className="group rounded-[28px] sm:rounded-[32px] bg-white border border-slate-100 p-6 min-h-[260px] sm:min-h-[288px] flex flex-col shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_14px_30px_rgba(37,99,235,0.12)] transition min-w-0">
                     <div className="h-9 flex items-center"><SourceLogo src={n.src} /></div>
-                    <p className="mt-5 text-[19px] sm:text-[21px] leading-[1.65] text-slate-800 group-hover:text-blue-700 transition-colors">{n.title}</p>
-                    <span className="mt-auto pt-6 text-[16px] text-slate-500">{n.date}</span>
+                    <p className="mt-5 text-[18px] sm:text-[20px] leading-[1.6] text-slate-800 group-hover:text-blue-700 transition-colors">{n.title}</p>
+                    <span className="mt-auto pt-6 text-[15px] text-slate-500">{n.date}</span>
                   </a>
                 ))}
               </div>
             ))}
           </div>
         </div>
-        <ArrowBtn dir="right" onClick={() => setPage((p) => (p + 1) % pages)} className="absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 z-10" />
+        <ArrowBtn dir="right" onClick={() => setPage((p) => (p + 1) % pages)} className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-10" />
       </div>
 
       <div className="mt-12 flex justify-center gap-2">
@@ -62,28 +62,28 @@ export default function Headlines() {
       </div>
 
       {/* Community banner */}
-      <div className="max-w-[1720px] mx-auto px-5 md:px-[112px] mt-20">
-        <div className="rounded-[44px] bg-[linear-gradient(90deg,#DCE7FE_0%,#C7D9FD_100%)] shadow-[0_20px_40px_rgba(37,99,235,0.12)] border border-white px-8 sm:px-12 py-9 flex flex-col lg:flex-row gap-8 lg:items-center justify-between">
-          <div>
-            <span className="inline-flex items-center gap-3 rounded-full bg-white/60 border border-slate-300 px-5 py-2.5 text-[18px] font-medium text-[#1E40AF]">
+      <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[88px] mt-16 sm:mt-20">
+        <div className="rounded-[32px] sm:rounded-[44px] bg-[linear-gradient(90deg,#DCE7FE_0%,#C7D9FD_100%)] shadow-[0_20px_40px_rgba(37,99,235,0.12)] border border-white px-6 sm:px-12 py-8 sm:py-9 flex flex-col lg:flex-row gap-8 lg:items-center justify-between">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-3 rounded-full bg-white/60 border border-slate-300 px-4 sm:px-5 py-2 text-[15px] sm:text-[18px] font-medium text-[#1E40AF]">
               <span className="w-3 h-3 rounded-full bg-green-500" /> Official Community
             </span>
-            <div className="mt-4 flex flex-wrap items-center gap-5">
-              <h3 className="text-[34px] sm:text-[52px] font-bold text-slate-800 leading-tight">
+            <div className="mt-4 flex flex-wrap items-center gap-4 sm:gap-5">
+              <h3 className="text-[30px] sm:text-[46px] xl:text-[52px] font-bold text-slate-800 leading-tight">
                 Join Our <span className="text-[#1D4ED8]">Samco Community</span>
               </h3>
-              <span className="rounded-full bg-white border border-blue-400 px-5 py-2.5 text-[18px] font-semibold text-[#1E40AF]">500+ Members</span>
+              <span className="rounded-full bg-white border border-blue-400 px-4 sm:px-5 py-2 text-[15px] sm:text-[18px] font-semibold text-[#1E40AF]">500+ Members</span>
             </div>
-            <p className="mt-4 max-w-[880px] text-[18px] sm:text-[21px] leading-relaxed text-slate-700">
+            <p className="mt-4 max-w-[880px] text-[17px] sm:text-[20px] leading-relaxed text-slate-700">
               Be a part of a vibrant community where people live the markets! Engage with like-minded users and request features that you want
             </p>
           </div>
-          <div className="flex flex-col items-start lg:items-end gap-10 shrink-0">
+          <div className="flex flex-col items-start lg:items-end gap-8 shrink-0">
             <div className="flex -space-x-3">
-              {[3, 4, 1, 0].map((i) => <Avatar key={i} i={i} size={92} className="ring-4 ring-white/90" />)}
+              {[3, 4, 1, 0].map((i) => <Avatar key={i} i={i} size={78} className="ring-4 ring-white/90 sm:w-[92px] sm:h-[92px]" />)}
             </div>
-            <a href="#" className="btn-primary inline-flex items-center gap-3 px-11 py-4 text-[21px] font-bold">
-              Join Now <ArrowRight className="w-6 h-6" />
+            <a href="#/open-account" className="btn-primary inline-flex items-center gap-3 px-8 sm:px-11 py-3.5 sm:py-4 text-[18px] sm:text-[21px] font-bold">
+              Join Now <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </a>
           </div>
         </div>

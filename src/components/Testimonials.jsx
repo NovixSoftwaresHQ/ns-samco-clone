@@ -48,11 +48,11 @@ export default function Testimonials() {
           className="flex gap-11 overflow-x-auto no-scrollbar px-6"
         >
           {list.map((r, i) => (
-            <figure key={i} className="shrink-0 w-[320px] sm:w-[400px] min-h-[500px] rounded-[40px] bg-gradient-to-b from-[#1b2f78]/80 to-[#132A6E]/60 border border-white/10 p-7 flex flex-col">
+            <figure key={i} className="shrink-0 w-[290px] sm:w-[390px] min-h-[420px] sm:min-h-[490px] rounded-[32px] sm:rounded-[40px] bg-gradient-to-b from-[#1b2f78]/80 to-[#132A6E]/60 border border-white/10 p-6 sm:p-7 flex flex-col">
               <Stars rating={r.rating} />
-              <blockquote className="mt-7 text-[18px] sm:text-[21px] leading-[1.8] text-white/95">{r.text}</blockquote>
-              <figcaption className="mt-6 flex items-center gap-4 text-white text-[22px] font-semibold">
-                <Avatar i={i} size={50} className="ring-2 ring-white/80" />
+              <blockquote className="mt-6 sm:mt-7 text-[17px] sm:text-[20px] leading-[1.75] text-white/95">{r.text}</blockquote>
+              <figcaption className="mt-auto pt-6 flex items-center gap-4 text-white text-[20px] sm:text-[22px] font-semibold">
+                <Avatar i={i} size={50} className="ring-2 ring-white/80 shrink-0" />
                 {r.name}
               </figcaption>
             </figure>

@@ -14,13 +14,13 @@ const PRODUCTS = [
 export default function InvestingEasy() {
   const [active, setActive] = useState(PRODUCTS[0].id)
   const current = PRODUCTS.find((p) => p.id === active)
-  const scale = useResponsiveScale(1.6, 1.1)
+  const scale = useResponsiveScale(1.38, 0.94, 1280)
 
   return (
     <section id="products" className="relative overflow-hidden bg-[linear-gradient(135deg,#DCE7FB_0%,#E8F0FE_35%,#EEF6FB_70%,#E0EDFB_100%)] pt-20 sm:pt-28 pb-0">
-      <div className="max-w-[1720px] mx-auto px-5 md:px-[137px] grid grid-cols-1 lg:grid-cols-[55%_45%] gap-10 items-start">
-        <div className="lg:pt-16 pb-16">
-          <h2 className="text-[38px] sm:text-[60px] font-bold leading-[1.15] text-[#2a2a2a]">
+      <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[96px] grid grid-cols-1 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] gap-10 items-start">
+        <div className="lg:pt-12 pb-12 sm:pb-16 min-w-0">
+          <h2 className="text-[36px] sm:text-[52px] xl:text-[60px] font-bold leading-[1.15] text-[#2a2a2a]">
             Investing Made Easy<br />with <span className="text-[#2563EB]">Samco</span>
           </h2>
 
@@ -58,8 +58,8 @@ export default function InvestingEasy() {
           </div>
         </div>
 
-        <div className="flex justify-center lg:justify-end self-end">
-          <div className="h-[520px] sm:h-[640px]" style={{ clipPath: 'inset(-80px -80px 0 -80px)' }}>
+        <div className="flex justify-center lg:justify-end self-end min-w-0 w-full">
+          <div className="h-[440px] sm:h-[580px]" style={{ clipPath: 'inset(-80px -20px 0 -20px)' }}>
             <Phone scale={scale} key={active} className="animate-fadeUp"><USPicksScreen /></Phone>
           </div>
         </div>

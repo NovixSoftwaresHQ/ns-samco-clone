@@ -37,15 +37,15 @@ function FeatureCard({ icon: Icon, title, points }) {
 
 function Block({ title, desc, features, phone, reverse }) {
   return (
-    <div className={`grid grid-cols-1 lg:grid-cols-[40%_60%] gap-12 lg:gap-14 items-center ${reverse ? 'lg:grid-cols-[62%_38%]' : ''}`}>
-      <div className={`flex justify-center relative ${reverse ? 'lg:order-2' : ''}`}>
+    <div className={`grid grid-cols-1 gap-10 lg:gap-12 items-center ${reverse ? 'lg:grid-cols-[minmax(0,6.2fr)_minmax(0,3.8fr)]' : 'lg:grid-cols-[minmax(0,3.8fr)_minmax(0,6.2fr)]'}`}>
+      <div className={`flex justify-center relative min-w-0 ${reverse ? 'lg:order-2' : ''}`}>
         <div className="absolute max-w-full w-[420px] h-[420px] rounded-full bg-blue-600/30 blur-[100px] pointer-events-none" />
-        <div className="relative">{phone}</div>
+        <div className="relative max-w-full">{phone}</div>
       </div>
-      <div className={reverse ? 'lg:order-1' : ''}>
-        <h3 className="text-[30px] sm:text-[40px] font-bold text-white">{title}</h3>
-        <p className="mt-5 text-[17px] sm:text-[21px] leading-[1.7] text-white/85">{desc}</p>
-        <div className="mt-10 grid sm:grid-cols-2 gap-7 sm:gap-10">
+      <div className={`min-w-0 ${reverse ? 'lg:order-1' : ''}`}>
+        <h3 className="text-[28px] sm:text-[38px] font-bold text-white">{title}</h3>
+        <p className="mt-4 sm:mt-5 text-[16px] sm:text-[20px] leading-[1.7] text-white/85">{desc}</p>
+        <div className="mt-8 sm:mt-10 grid sm:grid-cols-2 gap-6 xl:gap-8">
           {features.map((f) => <FeatureCard key={f.title} {...f} />)}
         </div>
       </div>
@@ -54,21 +54,21 @@ function Block({ title, desc, features, phone, reverse }) {
 }
 
 export default function WhySamco() {
-  const scale = useResponsiveScale(1.17, 1, 1024)
+  const scale = useResponsiveScale(1.06, 0.9, 1280)
   return (
     <section id="partners" className="relative overflow-hidden bg-[radial-gradient(60%_40%_at_20%_45%,#0b2bb3_0%,transparent_70%),linear-gradient(180deg,#03091E_0%,#061444_40%,#081B54_70%,#0b2a9e_100%)] pt-20 sm:pt-28 pb-16">
       {/* decorative ring */}
-      <svg className="absolute right-0 top-0 w-40 h-64 text-blue-500/60" viewBox="0 0 100 160" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg className="absolute right-0 top-0 w-40 h-64 text-blue-500/60 pointer-events-none" viewBox="0 0 100 160" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M100 10c-40 0-60 30-40 60s40 40 10 70H50" />
       </svg>
 
-      <div className="max-w-[1720px] mx-auto px-5 md:px-[112px]">
+      <div className="max-w-[1720px] mx-auto px-5 md:px-12 xl:px-[88px]">
         <header className="text-center">
-          <h2 className="text-[40px] sm:text-[60px] font-bold grad-title">Why Samco?</h2>
-          <p className="mt-6 text-[18px] sm:text-[26px] text-[#CBD5E1] tracking-tight">Trade US &amp; Indian Stocks with an All-in-One Stock Recommendation App</p>
+          <h2 className="text-[36px] sm:text-[54px] xl:text-[60px] font-bold grad-title">Why Samco?</h2>
+          <p className="mt-5 sm:mt-6 text-[17px] sm:text-[22px] xl:text-[26px] text-[#CBD5E1] tracking-tight">Trade US &amp; Indian Stocks with an All-in-One Stock Recommendation App</p>
         </header>
 
-        <div className="mt-24 space-y-28">
+        <div className="mt-16 sm:mt-24 space-y-20 sm:space-y-28">
           <Block
             title="US Stocks Recommendations"
             desc="India's first stock broker to offer scientific US stock recommendations, powered by strong research and data-driven insights to help you invest in the US market with confidence."

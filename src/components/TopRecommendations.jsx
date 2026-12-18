@@ -102,7 +102,7 @@ export default function TopRecommendations() {
 
       <div className="relative max-w-[1900px] mx-auto mt-12">
         <ArrowBtn dir="left" onClick={() => scroll(-1)} className="absolute left-3 top-1/2 -translate-y-1/2 z-10" />
-        <div ref={track} key={market} className="flex gap-10 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth scroll-pl-6 sm:scroll-pl-[190px] px-6 sm:pl-[190px] sm:pr-16 py-4 animate-fadeUp">
+        <div ref={track} key={market} className="flex gap-6 sm:gap-10 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth scroll-pl-5 sm:scroll-pl-16 xl:scroll-pl-[140px] px-5 sm:px-16 xl:pl-[140px] sm:pr-16 py-4 animate-fadeUp">
           {cards.map((c, i) => <RecCard key={i} c={c} cur={cur} />)}
         </div>
         <ArrowBtn dir="right" onClick={() => scroll(1)} className="absolute right-3 top-1/2 -translate-y-1/2 z-10" />
