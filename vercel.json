@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-RENDER-API.onrender.com/api/:path*"
+      "destination": "https://ns-samco-backend-user.onrender.com/api/:path*"
     }
   ]
 }
