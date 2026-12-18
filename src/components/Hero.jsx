@@ -42,7 +42,13 @@ export default function Hero() {
           <p className="mt-10 text-[20px] md:text-[26px] text-[#CBD5E1] tracking-tight">US Stocks, Indian Stocks, Mutual Funds, ETFs, IPOs.</p>
 
           <form
-            onSubmit={(e) => { e.preventDefault(); if (valid) setSent(true) }}
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (valid) {
+                setSent(true)
+                window.location.hash = `#/login?phone=${phone}`
+              }
+            }}
             className="mt-12 flex items-center max-w-[575px] rounded-full bg-[#1a2c7a]/70 border border-white/20 p-2"
           >
             <span className="w-[74px] h-[58px] shrink-0 rounded-full bg-[#14215a] border border-white/10 flex items-center justify-center text-[20px] font-semibold">+91</span>

@@ -51,7 +51,7 @@ export default function Footer() {
   const [readMore, setReadMore] = useState(false)
 
   return (
-    <footer className="bg-slatebg text-[#334155]">
+    <footer id="contact" className="bg-slatebg text-[#334155] overflow-hidden">
       <div className="max-w-[1720px] mx-auto px-5 md:px-[132px] pt-24 pb-10">
         {/* Directory */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">

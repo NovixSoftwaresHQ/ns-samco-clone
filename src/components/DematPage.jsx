@@ -4,17 +4,39 @@ import { Logo, Stars, Avatar, Collapse } from './Shared'
 import { Phone, USPicksScreen, useResponsiveScale } from './Phone'
 import Footer from './Footer'
 
+const TERMINAL_URL = import.meta.env.VITE_TERMINAL_URL || 'http://localhost:3000'
+
+async function postJson(path, body) {
+  const res = await fetch(`/api/v1${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'x-aurum-csrf': '1' },
+    body: JSON.stringify(body),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data?.error?.message || data?.message || 'Request failed')
+  }
+  return data
+}
+
 /* ------------------------------------------------------------------ */
-/* Lead form: mobile -> OTP -> success                                  */
+/* Lead form: mobile -> backend check -> OTP login OR Aadhaar/PAN/Selfie KYC */
 /* ------------------------------------------------------------------ */
-function LeadCard() {
+function LeadCard({ onStartKyc }) {
   const [step, setStep] = useState('mobile') // mobile | otp | done
   const [mobile, setMobile] = useState('')
+  const [checkedPhone, setCheckedPhone] = useState('')
+  const [existingName, setExistingName] = useState('')
   const [otp, setOtp] = useState(Array(6).fill(''))
+  const [reviewInfo, setReviewInfo] = useState(null)
   const [timer, setTimer] = useState(30)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
   const inputs = useRef([])
-  const valid = /^[6-9]\d{9}$/.test(mobile)
+  const autoCheckedRef = useRef(false)
+  const valid = /^\d{10}$/.test(mobile)
 
   useEffect(() => {
     if (step !== 'otp' || timer === 0) return
@@ -22,16 +44,62 @@ function LeadCard() {
     return () => clearTimeout(t)
   }, [step, timer])
 
-  const sendOtp = (e) => {
+  const checkPhoneOnBackend = async (tenDigits) => {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await postJson('/auth/phone/check', { phone: tenDigits })
+      setCheckedPhone(res.phone)
+      setExistingName(res.displayName || '')
+      if (res.exists) {
+        if (res.status === 'PENDING') {
+          setReviewInfo({
+            displayName: res.displayName,
+            phone: res.phone,
+            message: 'We are reviewing your account and it will soon be activated!',
+          })
+          setStep('done')
+          return
+        }
+        if (res.status === 'SUSPENDED') {
+          setError('This account is suspended. Please contact support.')
+          return
+        }
+        setTimer(30)
+        setOtp(Array(6).fill(''))
+        setStep('otp')
+        setTimeout(() => inputs.current[0]?.focus(), 50)
+      } else if (onStartKyc) {
+        onStartKyc(res.phone)
+      }
+    } catch (err) {
+      setError(err.message || 'Unable to reach backend server')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  useEffect(() => {
+    const hash = window.location.hash
+    const qIndex = hash.indexOf('?')
+    if (qIndex === -1 || autoCheckedRef.current) return
+    const p = new URLSearchParams(hash.slice(qIndex + 1)).get('phone')?.replace(/\D/g, '').slice(0, 10)
+    if (p && /^\d{10}$/.test(p)) {
+      autoCheckedRef.current = true
+      setMobile(p)
+      void checkPhoneOnBackend(p)
+    }
+  }, [])
+
+  const sendOtp = async (e) => {
     e.preventDefault()
     if (!valid) { setError('Please enter a valid 10-digit mobile number'); return }
-    setError(''); setStep('otp'); setTimer(30); setOtp(Array(6).fill(''))
-    setTimeout(() => inputs.current[0]?.focus(), 50)
+    await checkPhoneOnBackend(mobile)
   }
 
   const setDigit = (i, v) => {
     const d = v.replace(/\D/g, '')
-    if (d.length > 1) { // paste
+    if (d.length > 1) {
       const arr = d.slice(0, 6).split('')
       setOtp((o) => o.map((_, k) => arr[k] ?? ''))
       inputs.current[Math.min(arr.length, 5)]?.focus()
@@ -45,10 +113,19 @@ function LeadCard() {
     if (e.key === 'Backspace' && !otp[i] && i > 0) inputs.current[i - 1]?.focus()
   }
 
-  const verify = (e) => {
+  const verify = async (e) => {
     e.preventDefault()
-    if (otp.join('').length < 6) { setError('Please enter the 6-digit OTP'); return }
-    setError(''); setStep('done')
+    const code = otp.join('').trim()
+    if (!code) { setError('Please enter the OTP sent on WhatsApp'); return }
+    setBusy(true)
+    setError('')
+    try {
+      const { user } = await postJson('/auth/phone/verify-otp', { phone: checkedPhone, otp: code })
+      window.location.href = user?.role === 'ADMIN' ? `${TERMINAL_URL}/admin` : `${TERMINAL_URL}/dashboard`
+    } catch (err) {
+      setError(err.message || 'Verification failed')
+      setBusy(false)
+    }
   }
 
   return (
@@ -70,11 +147,12 @@ function LeadCard() {
           {error && <p className="mt-2 text-[14px] text-amber-300">{error}</p>}
           <button
             type="submit"
+            disabled={busy || !valid}
             className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition ${
-              valid ? 'btn-primary' : 'bg-[#1a2366]/80 border border-white/10 text-white/50 cursor-not-allowed'
+              valid && !busy ? 'btn-primary' : 'bg-[#1a2366]/80 border border-white/10 text-white/50 cursor-not-allowed'
             }`}
           >
-            Get OTP
+            {busy ? 'Checking…' : 'Get OTP'}
           </button>
           <Disclaimer />
         </form>
@@ -82,11 +160,13 @@ function LeadCard() {
 
       {step === 'otp' && (
         <form onSubmit={verify} className="animate-fadeUp">
-          <button type="button" onClick={() => setStep('mobile')} className="flex items-center gap-1 text-[15px] text-white/80 hover:text-white">
+          <button type="button" onClick={() => { setStep('mobile'); setError('') }} className="flex items-center gap-1 text-[15px] text-white/80 hover:text-white">
             <ArrowLeft className="w-4 h-4" /> Change number
           </button>
-          <h2 className="mt-3 text-center text-[26px] sm:text-[30px] font-semibold">Verify your mobile</h2>
-          <p className="mt-2 text-center text-[16px] text-white/80">Enter the 6-digit OTP sent to <b className="text-white tabular">+91 {mobile}</b></p>
+          <h2 className="mt-3 text-center text-[26px] sm:text-[30px] font-semibold">Verify WhatsApp OTP</h2>
+          <p className="mt-2 text-center text-[15px] text-white/80">
+            {existingName ? `Welcome back, ${existingName}. ` : ''}Enter the OTP sent on WhatsApp to <b className="text-white tabular">{checkedPhone}</b>
+          </p>
           <div className="mt-7 flex justify-center gap-2 sm:gap-3">
             {otp.map((d, i) => (
               <input
@@ -103,23 +183,40 @@ function LeadCard() {
             ))}
           </div>
           {error && <p className="mt-3 text-center text-[14px] text-amber-300">{error}</p>}
-          <button type="submit" className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition ${otp.join('').length === 6 ? 'btn-primary' : 'bg-[#1a2366]/80 border border-white/10 text-white/50'}`}>
-            Verify &amp; Continue
+          <button
+            type="submit"
+            disabled={busy || !otp.join('').trim()}
+            className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition ${otp.join('').trim() && !busy ? 'btn-primary' : 'bg-[#1a2366]/80 border border-white/10 text-white/50'}`}
+          >
+            {busy ? 'Logging in…' : 'Verify & Open Dashboard'}
           </button>
           <p className="mt-5 text-center text-[15px] text-white/80">
             {timer > 0 ? <>Resend OTP in <span className="tabular">00:{String(timer).padStart(2, '0')}</span></> : (
-              <button type="button" onClick={() => { setTimer(30); setOtp(Array(6).fill('')) }} className="underline hover:text-white">Resend OTP</button>
+              <button type="button" onClick={() => checkPhoneOnBackend(mobile)} className="underline hover:text-white">Resend WhatsApp OTP</button>
             )}
           </p>
         </form>
       )}
 
       {step === 'done' && (
-        <div className="text-center animate-fadeUp py-6">
+        <div className="text-center animate-fadeUp py-5 space-y-3">
           <CheckCircle2 className="w-16 h-16 mx-auto text-emerald-400" />
-          <h2 className="mt-5 text-[28px] font-semibold">Mobile number verified!</h2>
-          <p className="mt-3 text-[17px] text-white/80 leading-relaxed">Welcome aboard. Continue your account opening by keeping your PAN and Aadhaar handy.</p>
-          <a href="#/" className="btn-primary inline-block mt-8 px-8 py-3.5 text-[19px]">Back to Home</a>
+          <h2 className="text-[24px] sm:text-[26px] font-semibold">KYC Verification Submitted</h2>
+          <p className="rounded-2xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-3 text-[15px] font-medium text-emerald-100 leading-relaxed">
+            {reviewInfo?.message || 'We are reviewing your account and it will soon be activated!'}
+          </p>
+          {reviewInfo && (
+            <p className="text-xs text-white/80 tabular">
+              {reviewInfo.displayName ? `${reviewInfo.displayName} · ` : ''}
+              {reviewInfo.clientCode ? `${reviewInfo.clientCode} · ` : ''}
+              {reviewInfo.phone}
+            </p>
+          )}
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => { setStep('mobile'); setMobile(''); setError('') }} className="btn-primary px-7 py-3 text-[16px]">
+              Back to Login
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -274,7 +371,7 @@ function ReviewCarousel() {
   )
 }
 
-export default function DematPage() {
+export default function DematPage({ onStartKyc }) {
   const [faq, setFaq] = useState(null)
   const scale = useResponsiveScale(1.05, 0.8, 1024)
 
@@ -312,7 +409,7 @@ export default function DematPage() {
             </div>
             <p className="mt-6 text-[16px] text-white/60">*₹0 AMC applicable for the first year only.</p>
           </div>
-          <LeadCard />
+          <LeadCard onStartKyc={onStartKyc} />
         </div>
 
         {/* How to open */}

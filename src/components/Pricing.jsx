@@ -42,7 +42,7 @@ export default function Pricing() {
   const [tip, setTip] = useState(false)
 
   return (
-    <section className="relative bg-ice pb-28">
+    <section id="pricing" className="relative overflow-hidden bg-ice pb-20 sm:pb-28">
       {/* Dark-to-light transition band with category strip */}
       <div className="relative">
         <div className="absolute inset-x-0 top-0 h-[80px] bg-[#0b2a9e] rounded-b-[80px]" />

@@ -39,7 +39,7 @@ function Block({ title, desc, features, phone, reverse }) {
   return (
     <div className={`grid grid-cols-1 lg:grid-cols-[40%_60%] gap-12 lg:gap-14 items-center ${reverse ? 'lg:grid-cols-[62%_38%]' : ''}`}>
       <div className={`flex justify-center relative ${reverse ? 'lg:order-2' : ''}`}>
-        <div className="absolute w-[420px] h-[420px] rounded-full bg-blue-600/30 blur-[100px]" />
+        <div className="absolute max-w-full w-[420px] h-[420px] rounded-full bg-blue-600/30 blur-[100px] pointer-events-none" />
         <div className="relative">{phone}</div>
       </div>
       <div className={reverse ? 'lg:order-1' : ''}>
@@ -56,7 +56,7 @@ function Block({ title, desc, features, phone, reverse }) {
 export default function WhySamco() {
   const scale = useResponsiveScale(1.17, 1, 1024)
   return (
-    <section className="relative overflow-hidden bg-[radial-gradient(60%_40%_at_20%_45%,#0b2bb3_0%,transparent_70%),linear-gradient(180deg,#03091E_0%,#061444_40%,#081B54_70%,#0b2a9e_100%)] pt-28 pb-16">
+    <section id="partners" className="relative overflow-hidden bg-[radial-gradient(60%_40%_at_20%_45%,#0b2bb3_0%,transparent_70%),linear-gradient(180deg,#03091E_0%,#061444_40%,#081B54_70%,#0b2a9e_100%)] pt-20 sm:pt-28 pb-16">
       {/* decorative ring */}
       <svg className="absolute right-0 top-0 w-40 h-64 text-blue-500/60" viewBox="0 0 100 160" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M100 10c-40 0-60 30-40 60s40 40 10 70H50" />

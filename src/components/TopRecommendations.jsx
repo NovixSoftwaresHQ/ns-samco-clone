@@ -89,7 +89,7 @@ export default function TopRecommendations() {
   }
 
   return (
-    <section className="relative z-10 -mt-12 rounded-t-[32px] bg-ice pt-16 pb-24">
+    <section id="research" className="relative z-10 -mt-12 rounded-t-[32px] bg-ice pt-16 pb-20 sm:pb-24 overflow-hidden">
       <div className="container-x text-center">
         <h2 className="text-[34px] sm:text-[50px] font-bold text-slate-800">
           <span className="text-[#1D4ED8] bg-gradient-to-r from-[#2563EB] to-[#1E40AF] bg-clip-text">Top Recommendation</span> for you
@@ -108,8 +108,8 @@ export default function TopRecommendations() {
         <ArrowBtn dir="right" onClick={() => scroll(1)} className="absolute right-3 top-1/2 -translate-y-1/2 z-10" />
       </div>
 
-      <div className="mt-24 text-center">
-        <a href="#" className="btn-primary inline-flex items-center gap-4 pl-10 pr-10 py-4 text-[20px] font-bold">
+      <div className="mt-16 sm:mt-24 px-4 text-center">
+        <a href="#/open-account" className="btn-primary inline-flex items-center gap-3 sm:gap-4 px-6 sm:px-10 py-3.5 sm:py-4 text-[16px] sm:text-[20px] font-bold">
           <span className="w-9 h-9 rounded-full bg-white flex items-center justify-center">
             <Lock className="w-4 h-4 text-blue-700" fill="#1D4ED8" />
           </span>

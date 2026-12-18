@@ -10,8 +10,9 @@ import Headlines from './components/Headlines'
 import DownloadApp from './components/DownloadApp'
 import Footer from './components/Footer'
 import DematPage from './components/DematPage'
+import KycWizardPage from './components/KycWizardPage'
 
-/* Minimal hash router: #/login and #/open-account show the account page */
+/* Minimal hash router: #/login, #/open-account, and individual KYC pages */
 function useRoute() {
   const get = () => window.location.hash.replace(/^#/, '') || '/'
   const [route, setRoute] = useState(get)
@@ -28,8 +29,46 @@ function useRoute() {
 
 export default function App() {
   const route = useRoute()
+  const baseRoute = route.split('?')[0]
 
-  if (route === '/login' || route === '/open-account') return <DematPage />
+  const [kycDraft, setKycDraft] = useState({
+    phone: '',
+    displayName: '',
+    email: '',
+    otp: '',
+    aadhaarNumber: '',
+    panNumber: '',
+    docs: { aadhaarFront: null, aadhaarBack: null, panFront: null },
+    previews: { aadhaarFront: null, aadhaarBack: null, panFront: null },
+    selfieDataUrl: null,
+    selfieVerified: false,
+    submittedResult: null,
+  })
+
+  const startKycForPhone = (phone) => {
+    setKycDraft({
+      phone,
+      displayName: '',
+      email: '',
+      otp: '',
+      aadhaarNumber: '',
+      panNumber: '',
+      docs: { aadhaarFront: null, aadhaarBack: null, panFront: null },
+      previews: { aadhaarFront: null, aadhaarBack: null, panFront: null },
+      selfieDataUrl: null,
+      selfieVerified: false,
+      submittedResult: null,
+    })
+    window.location.hash = '#/kyc/details'
+  }
+
+  if (baseRoute === '/login' || baseRoute === '/open-account') {
+    return <DematPage onStartKyc={startKycForPhone} />
+  }
+  if (baseRoute === '/kyc/details') return <KycWizardPage step="details" draft={kycDraft} setDraft={setKycDraft} />
+  if (baseRoute === '/kyc/documents') return <KycWizardPage step="documents" draft={kycDraft} setDraft={setKycDraft} />
+  if (baseRoute === '/kyc/selfie') return <KycWizardPage step="selfie" draft={kycDraft} setDraft={setKycDraft} />
+  if (baseRoute === '/kyc/submitted') return <KycWizardPage step="submitted" draft={kycDraft} setDraft={setKycDraft} />
 
   return (
     <>

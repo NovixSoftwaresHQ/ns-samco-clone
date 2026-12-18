@@ -17,21 +17,21 @@ export default function InvestingEasy() {
   const scale = useResponsiveScale(1.6, 1.1)
 
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(135deg,#DCE7FB_0%,#E8F0FE_35%,#EEF6FB_70%,#E0EDFB_100%)] pt-28 pb-0">
+    <section id="products" className="relative overflow-hidden bg-[linear-gradient(135deg,#DCE7FB_0%,#E8F0FE_35%,#EEF6FB_70%,#E0EDFB_100%)] pt-20 sm:pt-28 pb-0">
       <div className="max-w-[1720px] mx-auto px-5 md:px-[137px] grid grid-cols-1 lg:grid-cols-[55%_45%] gap-10 items-start">
         <div className="lg:pt-16 pb-16">
           <h2 className="text-[38px] sm:text-[60px] font-bold leading-[1.15] text-[#2a2a2a]">
             Investing Made Easy<br />with <span className="text-[#2563EB]">Samco</span>
           </h2>
 
-          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-4 max-w-[680px]">
+          <div className="mt-8 flex flex-wrap gap-3 sm:gap-x-5 sm:gap-y-4 max-w-[680px]">
             {PRODUCTS.map((p) => {
               const on = p.id === active
               return (
                 <button
                   key={p.id}
                   onClick={() => setActive(p.id)}
-                  className={`rounded-full px-6 py-3.5 text-[17px] sm:text-[19px] transition-all duration-200 border ${
+                  className={`rounded-full px-4 py-2.5 sm:px-6 sm:py-3.5 text-[15px] sm:text-[19px] transition-all duration-200 border ${
                     on ? 'bg-[#DBEAFE] border-[#93C5FD] text-[#1E40AF] shadow-[0_6px_16px_rgba(37,99,235,.18)]' : 'bg-white border-white text-slate-800 hover:border-[#93C5FD]'
                   }`}
                 >

@@ -3,9 +3,16 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    zoom: 0.9;
+    overflow-x: hidden;
+  }
   body {
-    @apply font-sans text-slate-800 bg-ice antialiased;
+    @apply font-sans text-slate-800 bg-ice antialiased overflow-x-hidden max-w-full;
+  }
+  section[id], footer[id] {
+    scroll-margin-top: 96px;
   }
   h1, h2, h3 { letter-spacing: -0.02em; }
 }

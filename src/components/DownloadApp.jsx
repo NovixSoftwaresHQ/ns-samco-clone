@@ -28,10 +28,10 @@ function StoreButton({ store }) {
 
 export default function DownloadApp() {
   return (
-    <section className="bg-ice px-5 md:px-[108px] pt-10 pb-36">
-      <div className="max-w-[1680px] mx-auto rounded-[60px] overflow-hidden bg-[linear-gradient(125deg,#040B24_0%,#091E5E_65%,#0D2D8A_100%)] shadow-[0_30px_60px_rgba(4,11,36,0.25)] grid grid-cols-1 lg:grid-cols-[55%_45%] relative">
-        <div className="absolute right-[10%] top-[20%] w-[500px] h-[400px] rounded-full bg-blue-500/30 blur-[120px] pointer-events-none" />
-        <div className="relative p-10 sm:p-[70px]">
+    <section id="support" className="bg-ice px-4 sm:px-5 md:px-[108px] pt-10 pb-20 sm:pb-36 overflow-hidden">
+      <div className="max-w-[1680px] mx-auto rounded-[32px] sm:rounded-[60px] overflow-hidden bg-[linear-gradient(125deg,#040B24_0%,#091E5E_65%,#0D2D8A_100%)] shadow-[0_30px_60px_rgba(4,11,36,0.25)] grid grid-cols-1 lg:grid-cols-[55%_45%] relative">
+        <div className="absolute right-[10%] top-[20%] max-w-full w-[500px] h-[400px] rounded-full bg-blue-500/30 blur-[120px] pointer-events-none" />
+        <div className="relative p-6 sm:p-[70px]">
           <h2 className="text-[38px] sm:text-[62px] font-bold leading-[1.18] text-white">
             Download the Samco App <span className="grad-title">Today!</span>
           </h2>
