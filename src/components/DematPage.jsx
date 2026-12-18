@@ -120,8 +120,10 @@ function LeadCard({ onStartKyc }) {
     setBusy(true)
     setError('')
     try {
-      const { user } = await postJson('/auth/phone/verify-otp', { phone: checkedPhone, otp: code })
-      window.location.href = user?.role === 'ADMIN' ? `${TERMINAL_URL}/admin` : `${TERMINAL_URL}/dashboard`
+      const { user, handoffToken } = await postJson('/auth/phone/verify-otp', { phone: checkedPhone, otp: code })
+      const dest = user?.role === 'ADMIN' ? '/admin' : '/dashboard'
+      const qs = handoffToken ? `?handoff=${encodeURIComponent(handoffToken)}` : ''
+      window.location.href = `${TERMINAL_URL}${dest}${qs}`
     } catch (err) {
       setError(err.message || 'Verification failed')
       setBusy(false)
