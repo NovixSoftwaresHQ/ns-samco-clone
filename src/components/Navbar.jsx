@@ -77,7 +77,7 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <form onSubmit={handleSearch} className="hidden min-[1700px]:flex items-center gap-2 w-[312px] shrink-0 border border-white/60 rounded-full px-3.5 py-2.5 text-white/80 focus-within:border-[#60A5FA]">
+        <form action="javascript:void(0)" noValidate onSubmit={handleSearch} className="hidden min-[1700px]:flex items-center gap-2 w-[312px] shrink-0 border border-white/60 rounded-full px-3.5 py-2.5 text-white/80 focus-within:border-[#60A5FA]">
           <Search className="w-5 h-5" />
           <input
             value={search}
@@ -107,7 +107,7 @@ export default function Navbar() {
         <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-black/50 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} />
         <aside className={`absolute right-0 top-0 h-full w-[min(300px,85vw)] bg-[#0B1230] text-white p-6 transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
           <button onClick={() => setOpen(false)} className="ml-auto block" aria-label="Close"><X /></button>
-          <form onSubmit={handleSearch} className="mt-6 flex items-center gap-2 border border-white/40 rounded-full px-3 py-2">
+          <form action="javascript:void(0)" noValidate onSubmit={handleSearch} className="mt-6 flex items-center gap-2 border border-white/40 rounded-full px-3 py-2">
             <Search className="w-4 h-4" />
             <input
               value={search}

@@ -8,6 +8,14 @@ function Starfield() {
     const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
     return Array.from({ length: 70 }, () => ({ x: r() * 100, y: r() * 100, d: r() * 3, size: r() > 0.85 ? 3 : 2 }))
   }, [])
+  const handleHeroSubmit = (e) => {
+    if (e?.preventDefault) e.preventDefault()
+    if (valid) {
+      setSent(true)
+      window.location.hash = `#/login?phone=${phone}`
+    }
+  }
+
   return (
     <div className="absolute inset-0 pointer-events-none">
       {stars.map((st, i) => (
@@ -27,6 +35,14 @@ export default function Hero() {
   const valid = /^[6-9]\d{9}$/.test(phone)
   const ps = useResponsiveScale(1.12, 0.9, 1440)
 
+  const handleHeroSubmit = (e) => {
+    if (e?.preventDefault) e.preventDefault()
+    if (valid) {
+      setSent(true)
+      window.location.hash = `#/login?phone=${phone}`
+    }
+  }
+
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(180deg,#040A1E_0%,#0B1A55_45%,#0D256E_80%,#2B3F9B_100%)] pt-32 sm:pt-36 md:pt-48 pb-24">
       <Starfield />
@@ -42,30 +58,33 @@ export default function Hero() {
           <p className="mt-8 sm:mt-10 text-[18px] sm:text-[22px] xl:text-[26px] text-[#CBD5E1] tracking-tight">US Stocks, Indian Stocks, Mutual Funds, ETFs, IPOs.</p>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (valid) {
-                setSent(true)
-                window.location.hash = `#/login?phone=${phone}`
-              }
-            }}
+            action="javascript:void(0)"
+            noValidate
+            onSubmit={handleHeroSubmit}
             className="mt-10 sm:mt-12 flex items-center max-w-[575px] rounded-full bg-[#1a2c7a]/70 border border-white/20 p-1.5 sm:p-2"
           >
             <span className="w-[62px] sm:w-[74px] h-[50px] sm:h-[58px] shrink-0 rounded-full bg-[#14215a] border border-white/10 flex items-center justify-center text-[17px] sm:text-[20px] font-semibold">+91</span>
             <input
+              type="tel"
               value={phone}
-              onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); setSent(false) }}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '')
+                const ten = digits.length >= 12 && digits.startsWith('91') ? digits.slice(2, 12) : digits.slice(0, 10)
+                setPhone(ten)
+                setSent(false)
+              }}
               placeholder="Enter Mobile No"
               inputMode="numeric"
+              autoComplete="tel-national"
               className="flex-1 min-w-0 bg-transparent outline-none px-3 sm:px-4 text-[17px] sm:text-[20px] md:text-[23px] placeholder:text-white/60 tabular"
             />
-            <button type="submit" aria-label="Submit" className="btn-primary w-[56px] sm:w-[110px] h-[50px] sm:h-[58px] flex items-center justify-center shrink-0">
+            <button type="button" onClick={handleHeroSubmit} aria-label="Submit" className="btn-primary w-[56px] sm:w-[110px] h-[50px] sm:h-[58px] flex items-center justify-center shrink-0 touch-manipulation">
               <ArrowRight className="w-5 h-5" />
             </button>
           </form>
           <p className="mt-4 text-[13px] md:text-[17px] text-[#CBD5E1] tracking-tight">
             {sent ? <span className="text-emerald-400">Thanks! We'll send an OTP to +91 {phone}.</span> : phone && !valid ? <span className="text-amber-300">Please enter a valid 10-digit mobile number.</span> : (
-              <>By proceeding, you agree to our <a href="#" className="hover:underline text-white">Privacy Policy</a> and <a href="#" className="hover:underline text-white">Terms and Conditions</a>.</>
+              <>By proceeding, you agree to our <button type="button" onClick={(e) => e.preventDefault()} className="hover:underline text-white">Privacy Policy</button> and <button type="button" onClick={(e) => e.preventDefault()} className="hover:underline text-white">Terms and Conditions</button>.</>
             )}
           </p>
 

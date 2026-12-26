@@ -4,20 +4,69 @@ import { Logo, Stars, Avatar, Collapse } from './Shared'
 import { Phone, USPicksScreen, useResponsiveScale } from './Phone'
 import Footer from './Footer'
 
-const TERMINAL_URL = import.meta.env.VITE_TERMINAL_URL || 'http://localhost:3000'
+const TERMINAL_URL = (
+  import.meta.env.VITE_TERMINAL_URL ||
+  (typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'http://localhost:3000'
+    : 'https://ns-samco-backend-user.vercel.app')
+).replace(/\/+$/, '')
 
-async function postJson(path, body) {
-  const res = await fetch(`/api/v1${path}`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'x-aurum-csrf': '1' },
-    body: JSON.stringify(body),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    throw new Error(data?.error?.message || data?.message || 'Request failed')
+function normalizeTenDigits(raw) {
+  const digits = String(raw || '').replace(/\D/g, '')
+  if (digits.length >= 12 && digits.startsWith('91')) return digits.slice(2, 12)
+  if (digits.length >= 11 && digits.startsWith('0')) return digits.slice(1, 11)
+  return digits.slice(0, 10)
+}
+
+const TRANSIENT_STATUSES = new Set([502, 503, 504])
+
+async function postJson(path, body, { onRetry } = {}) {
+  const maxAttempts = 3
+  let lastErr = null
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null
+    try {
+      const res = await fetch(`/api/v1${path}`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'x-aurum-csrf': '1' },
+        body: JSON.stringify(body),
+        ...(controller ? { signal: controller.signal } : {}),
+      })
+      if (timeoutId) clearTimeout(timeoutId)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if (TRANSIENT_STATUSES.has(res.status) && attempt < maxAttempts) {
+          onRetry?.(attempt)
+          await new Promise((r) => setTimeout(r, attempt * 1500))
+          continue
+        }
+        throw new Error(data?.error?.message || data?.message || `Request failed (${res.status})`)
+      }
+      return data
+    } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId)
+      lastErr = err
+      const isNetworkOrAbort =
+        err?.name === 'AbortError' ||
+        err instanceof TypeError ||
+        /load failed|failed to fetch|network/i.test(String(err?.message || ''))
+      if (isNetworkOrAbort && attempt < maxAttempts) {
+        onRetry?.(attempt)
+        await new Promise((r) => setTimeout(r, attempt * 1500))
+        continue
+      }
+      throw new Error(
+        err?.name === 'AbortError'
+          ? 'Server is taking longer than expected to wake up. Please tap Get OTP again.'
+          : err?.message || 'Unable to reach server. Please check your connection.',
+      )
+    }
   }
-  return data
+  throw lastErr || new Error('Request failed')
 }
 
 /* ------------------------------------------------------------------ */
@@ -32,11 +81,18 @@ function LeadCard({ onStartKyc }) {
   const [reviewInfo, setReviewInfo] = useState(null)
   const [timer, setTimer] = useState(30)
   const [busy, setBusy] = useState(false)
+  const [statusMsg, setStatusMsg] = useState('')
   const [error, setError] = useState('')
 
   const inputs = useRef([])
+  const mobileInputRef = useRef(null)
   const autoCheckedRef = useRef(false)
   const valid = /^\d{10}$/.test(mobile)
+
+  useEffect(() => {
+    // Pre-warm API server on login mount so Render/Neon cold starts don't stall Get OTP
+    fetch('/api/v1/auth/me', { method: 'GET', credentials: 'same-origin', cache: 'no-store' }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (step !== 'otp' || timer === 0) return
@@ -45,10 +101,17 @@ function LeadCard({ onStartKyc }) {
   }, [step, timer])
 
   const checkPhoneOnBackend = async (tenDigits) => {
+    if (busy) return
     setBusy(true)
     setError('')
+    setStatusMsg('')
     try {
-      const res = await postJson('/auth/phone/check', { phone: tenDigits })
+      const res = await postJson(
+        '/auth/phone/check',
+        { phone: tenDigits },
+        { onRetry: () => setStatusMsg('Waking up server, retrying…') },
+      )
+      setStatusMsg('')
       setCheckedPhone(res.phone)
       setExistingName(res.displayName || '')
       if (res.exists) {
@@ -73,6 +136,7 @@ function LeadCard({ onStartKyc }) {
         onStartKyc(res.phone)
       }
     } catch (err) {
+      setStatusMsg('')
       setError(err.message || 'Unable to reach backend server')
     } finally {
       setBusy(false)
@@ -83,7 +147,7 @@ function LeadCard({ onStartKyc }) {
     const hash = window.location.hash
     const qIndex = hash.indexOf('?')
     if (qIndex === -1 || autoCheckedRef.current) return
-    const p = new URLSearchParams(hash.slice(qIndex + 1)).get('phone')?.replace(/\D/g, '').slice(0, 10)
+    const p = normalizeTenDigits(new URLSearchParams(hash.slice(qIndex + 1)).get('phone'))
     if (p && /^\d{10}$/.test(p)) {
       autoCheckedRef.current = true
       setMobile(p)
@@ -92,9 +156,15 @@ function LeadCard({ onStartKyc }) {
   }, [])
 
   const sendOtp = async (e) => {
-    e.preventDefault()
-    if (!valid) { setError('Please enter a valid 10-digit mobile number'); return }
-    await checkPhoneOnBackend(mobile)
+    if (e?.preventDefault) e.preventDefault()
+    if (e?.stopPropagation) e.stopPropagation()
+    const current = normalizeTenDigits(mobile || mobileInputRef.current?.value)
+    if (current !== mobile) setMobile(current)
+    if (!/^\d{10}$/.test(current)) {
+      setError('Please enter a valid 10-digit mobile number')
+      return
+    }
+    await checkPhoneOnBackend(current)
   }
 
   const setDigit = (i, v) => {
@@ -114,7 +184,9 @@ function LeadCard({ onStartKyc }) {
   }
 
   const verify = async (e) => {
-    e.preventDefault()
+    if (e?.preventDefault) e.preventDefault()
+    if (e?.stopPropagation) e.stopPropagation()
+    if (busy) return
     const code = otp.join('').trim()
     if (!code) { setError('Please enter the OTP sent on WhatsApp'); return }
     setBusy(true)
@@ -123,7 +195,7 @@ function LeadCard({ onStartKyc }) {
       const { user, handoffToken } = await postJson('/auth/phone/verify-otp', { phone: checkedPhone, otp: code })
       const dest = user?.role === 'ADMIN' ? '/admin' : '/dashboard'
       const qs = handoffToken ? `?handoff=${encodeURIComponent(handoffToken)}` : ''
-      window.location.href = `${TERMINAL_URL}${dest}${qs}`
+      window.location.assign(`${TERMINAL_URL}${dest}${qs}`)
     } catch (err) {
       setError(err.message || 'Verification failed')
       setBusy(false)
@@ -131,27 +203,40 @@ function LeadCard({ onStartKyc }) {
   }
 
   return (
-    <div className="relative rounded-[28px] sm:rounded-[32px] border border-white/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0.06)_45%,rgba(255,255,255,0.03)_100%)] backdrop-blur-xl shadow-[0_30px_60px_rgba(0,0,0,0.3)] px-5 sm:px-9 pt-9 sm:pt-11 pb-10 sm:pb-12 text-white min-w-0">
+    <div
+      className="relative rounded-[28px] sm:rounded-[32px] border border-white/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0.06)_45%,rgba(255,255,255,0.03)_100%)] backdrop-blur-xl shadow-[0_30px_60px_rgba(0,0,0,0.3)] px-5 sm:px-9 pt-9 sm:pt-11 pb-10 sm:pb-12 text-white min-w-0"
+      style={{ WebkitBackdropFilter: 'blur(24px)' }}
+    >
       {step === 'mobile' && (
-        <form onSubmit={sendOtp} className="animate-fadeUp">
+        <form action="javascript:void(0)" noValidate onSubmit={sendOtp} className="animate-fadeUp">
           <h2 className="text-center text-[26px] sm:text-[32px] font-semibold leading-snug">Trade Smarter with Free Recommendations</h2>
           <label className="mt-8 flex items-center gap-2 rounded-2xl bg-[#F1F1F3] px-4 h-[64px] text-[20px] text-slate-900 focus-within:ring-2 focus-within:ring-blue-400">
             <span>+91</span>
             <input
+              ref={mobileInputRef}
+              type="tel"
               value={mobile}
-              onChange={(e) => { setMobile(e.target.value.replace(/\D/g, '').slice(0, 10)); setError('') }}
+              onChange={(e) => { setMobile(normalizeTenDigits(e.target.value)); setError('') }}
+              onInput={(e) => {
+                const next = normalizeTenDigits(e.currentTarget.value)
+                if (next !== mobile) setMobile(next)
+              }}
               inputMode="numeric"
+              autoComplete="tel-national"
+              maxLength={14}
               placeholder="Mobile Number*"
               aria-label="Mobile Number"
               className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-slate-500 tabular"
             />
           </label>
+          {statusMsg && <p className="mt-2 text-[14px] text-blue-200">{statusMsg}</p>}
           {error && <p className="mt-2 text-[14px] text-amber-300">{error}</p>}
           <button
-            type="submit"
-            disabled={busy || !valid}
-            className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition ${
-              valid && !busy ? 'btn-primary' : 'bg-[#1a2366]/80 border border-white/10 text-white/50 cursor-not-allowed'
+            type="button"
+            disabled={busy}
+            onClick={() => void sendOtp()}
+            className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition touch-manipulation ${
+              valid && !busy ? 'btn-primary cursor-pointer' : 'bg-[#1a2366]/80 border border-white/10 text-white/60'
             }`}
           >
             {busy ? 'Checking…' : 'Get OTP'}
@@ -161,7 +246,7 @@ function LeadCard({ onStartKyc }) {
       )}
 
       {step === 'otp' && (
-        <form onSubmit={verify} className="animate-fadeUp">
+        <form action="javascript:void(0)" noValidate onSubmit={verify} className="animate-fadeUp">
           <button type="button" onClick={() => { setStep('mobile'); setError('') }} className="flex items-center gap-1 text-[15px] text-white/80 hover:text-white">
             <ArrowLeft className="w-4 h-4" /> Change number
           </button>
@@ -174,10 +259,13 @@ function LeadCard({ onStartKyc }) {
               <input
                 key={i}
                 ref={(el) => (inputs.current[i] = el)}
+                type="text"
                 value={d}
                 onChange={(e) => setDigit(i, e.target.value)}
                 onKeyDown={(e) => onKey(i, e)}
                 inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
                 maxLength={6}
                 aria-label={`OTP digit ${i + 1}`}
                 className="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-[#F1F1F3] text-slate-900 text-center text-[24px] font-semibold outline-none focus:ring-2 focus:ring-blue-400 tabular"
@@ -186,9 +274,10 @@ function LeadCard({ onStartKyc }) {
           </div>
           {error && <p className="mt-3 text-center text-[14px] text-amber-300">{error}</p>}
           <button
-            type="submit"
-            disabled={busy || !otp.join('').trim()}
-            className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition ${otp.join('').trim() && !busy ? 'btn-primary' : 'bg-[#1a2366]/80 border border-white/10 text-white/50'}`}
+            type="button"
+            disabled={busy}
+            onClick={() => void verify()}
+            className={`mt-7 w-full h-[58px] rounded-full text-[21px] transition touch-manipulation ${otp.join('').trim() && !busy ? 'btn-primary cursor-pointer' : 'bg-[#1a2366]/80 border border-white/10 text-white/50'}`}
           >
             {busy ? 'Logging in…' : 'Verify & Open Dashboard'}
           </button>
@@ -229,8 +318,8 @@ function Disclaimer() {
   return (
     <>
       <p className="mt-9 text-center text-[16px] text-white/85 leading-relaxed">
-        By proceeding, you agree to our <a href="#" className="underline hover:text-white">Privacy Policy</a><br />
-        and <a href="#" className="underline hover:text-white">Terms and Conditions</a>.
+        By proceeding, you agree to our <button type="button" onClick={(e) => e.preventDefault()} className="underline hover:text-white">Privacy Policy</button><br />
+        and <button type="button" onClick={(e) => e.preventDefault()} className="underline hover:text-white">Terms and Conditions</button>.
       </p>
       <div className="mt-5 flex items-center justify-center gap-3">
         <div className="scale-90"><Stars rating={4.5} /></div>

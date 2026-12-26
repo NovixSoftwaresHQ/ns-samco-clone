@@ -6,6 +6,7 @@
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     @apply font-sans text-slate-800 bg-ice antialiased overflow-x-hidden max-w-full;

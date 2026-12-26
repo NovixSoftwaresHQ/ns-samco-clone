@@ -4,17 +4,42 @@ import { Logo } from './Shared'
 import Footer from './Footer'
 
 async function postJson(path, body) {
-  const res = await fetch(`/api/v1${path}`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'x-aurum-csrf': '1' },
-    body: JSON.stringify(body),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    throw new Error(data?.error?.message || data?.message || 'Request failed')
+  const maxAttempts = 2
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null
+    try {
+      const res = await fetch(`/api/v1${path}`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'x-aurum-csrf': '1' },
+        body: JSON.stringify(body),
+        ...(controller ? { signal: controller.signal } : {}),
+      })
+      if (timeoutId) clearTimeout(timeoutId)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 1500))
+          continue
+        }
+        throw new Error(data?.error?.message || data?.message || `Request failed (${res.status})`)
+      }
+      return data
+    } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId)
+      const isNetworkOrAbort =
+        err?.name === 'AbortError' ||
+        err instanceof TypeError ||
+        /load failed|failed to fetch|network/i.test(String(err?.message || ''))
+      if (isNetworkOrAbort && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 1500))
+        continue
+      }
+      throw new Error(err?.message || 'Unable to reach server. Please try again.')
+    }
   }
-  return data
 }
 
 const PAN_RE = /^[A-Z]{5}\d{4}[A-Z]$/
@@ -414,7 +439,7 @@ export default function KycWizardPage({ step, draft, setDraft }) {
             {/* Main Samco Card Surface (ice-blue + pure white crisp card like Pricing & Recommendations) */}
             <div className="rounded-[28px] sm:rounded-[34px] border border-white/50 bg-[#F4F7FE] p-5 sm:p-8 text-slate-900 shadow-[0_30px_70px_rgba(4,11,36,0.4)]">
               {step === 'details' && (
-                <form onSubmit={goToDocuments} className="space-y-5 animate-fadeUp">
+                <form action="javascript:void(0)" noValidate onSubmit={goToDocuments} className="space-y-5 animate-fadeUp">
                   <div className="flex items-start gap-4">
                     <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#E8EEFC] flex items-center justify-center shrink-0">
                       <Smartphone className="w-6 h-6 sm:w-7 sm:h-7 text-[#1E3A8A]" strokeWidth={1.7} />
@@ -500,7 +525,7 @@ export default function KycWizardPage({ step, draft, setDraft }) {
               )}
 
               {step === 'documents' && (
-                <form onSubmit={goToSelfie} className="space-y-5 animate-fadeUp">
+                <form action="javascript:void(0)" noValidate onSubmit={goToSelfie} className="space-y-5 animate-fadeUp">
                   <div className="flex items-start gap-4">
                     <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#E8EEFC] flex items-center justify-center shrink-0">
                       <FileText className="w-6 h-6 sm:w-7 sm:h-7 text-[#1E3A8A]" strokeWidth={1.7} />
