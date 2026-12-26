@@ -57,10 +57,10 @@ export default function Hero() {
           </h1>
           <p className="mt-8 sm:mt-10 text-[18px] sm:text-[22px] xl:text-[26px] text-[#CBD5E1] tracking-tight">US Stocks, Indian Stocks, Mutual Funds, ETFs, IPOs.</p>
 
-          <form
-            action="javascript:void(0)"
-            noValidate
-            onSubmit={handleHeroSubmit}
+          <div
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleHeroSubmit(e)
+            }}
             className="mt-10 sm:mt-12 flex items-center max-w-[575px] rounded-full bg-[#1a2c7a]/70 border border-white/20 p-1.5 sm:p-2"
           >
             <span className="w-[62px] sm:w-[74px] h-[50px] sm:h-[58px] shrink-0 rounded-full bg-[#14215a] border border-white/10 flex items-center justify-center text-[17px] sm:text-[20px] font-semibold">+91</span>
@@ -81,7 +81,7 @@ export default function Hero() {
             <button type="button" onClick={handleHeroSubmit} aria-label="Submit" className="btn-primary w-[56px] sm:w-[110px] h-[50px] sm:h-[58px] flex items-center justify-center shrink-0 touch-manipulation">
               <ArrowRight className="w-5 h-5" />
             </button>
-          </form>
+          </div>
           <p className="mt-4 text-[13px] md:text-[17px] text-[#CBD5E1] tracking-tight">
             {sent ? <span className="text-emerald-400">Thanks! We'll send an OTP to +91 {phone}.</span> : phone && !valid ? <span className="text-amber-300">Please enter a valid 10-digit mobile number.</span> : (
               <>By proceeding, you agree to our <button type="button" onClick={(e) => e.preventDefault()} className="hover:underline text-white">Privacy Policy</button> and <button type="button" onClick={(e) => e.preventDefault()} className="hover:underline text-white">Terms and Conditions</button>.</>

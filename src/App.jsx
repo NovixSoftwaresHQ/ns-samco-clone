@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import TopRecommendations from './components/TopRecommendations'
@@ -31,23 +32,15 @@ export default function App() {
   const route = useRoute()
   const baseRoute = route.split('?')[0]
 
-  const [kycDraft, setKycDraft] = useState({
-    phone: '',
-    displayName: '',
-    email: '',
-    otp: '',
-    aadhaarNumber: '',
-    panNumber: '',
-    docs: { aadhaarFront: null, aadhaarBack: null, panFront: null },
-    previews: { aadhaarFront: null, aadhaarBack: null, panFront: null },
-    selfieDataUrl: null,
-    selfieVerified: false,
-    submittedResult: null,
-  })
-
-  const startKycForPhone = (phone) => {
-    setKycDraft({
-      phone,
+  const [kycDraft, setKycDraft] = useState(() => {
+    let savedPhone = ''
+    try {
+      savedPhone = sessionStorage.getItem('samco_kyc_phone') || ''
+    } catch {
+      savedPhone = ''
+    }
+    return {
+      phone: savedPhone,
       displayName: '',
       email: '',
       otp: '',
@@ -58,8 +51,31 @@ export default function App() {
       selfieDataUrl: null,
       selfieVerified: false,
       submittedResult: null,
+    }
+  })
+
+  const startKycForPhone = (phone) => {
+    try {
+      sessionStorage.setItem('samco_kyc_phone', phone)
+    } catch {
+      /* ignore storage restrictions */
+    }
+    flushSync(() => {
+      setKycDraft({
+        phone,
+        displayName: '',
+        email: '',
+        otp: '',
+        aadhaarNumber: '',
+        panNumber: '',
+        docs: { aadhaarFront: null, aadhaarBack: null, panFront: null },
+        previews: { aadhaarFront: null, aadhaarBack: null, panFront: null },
+        selfieDataUrl: null,
+        selfieVerified: false,
+        submittedResult: null,
+      })
     })
-    window.location.hash = '#/kyc/details'
+    window.location.hash = `#/kyc/details?phone=${encodeURIComponent(phone)}`
   }
 
   if (baseRoute === '/login' || baseRoute === '/open-account') {

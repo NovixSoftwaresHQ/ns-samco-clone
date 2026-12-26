@@ -118,10 +118,24 @@ export default function KycWizardPage({ step, draft, setDraft }) {
 
   useEffect(() => {
     setError('')
-    if (step !== 'submitted' && !draft.phone) {
-      window.location.hash = '#/login'
+    if (step === 'submitted') return
+    if (draft.phone) return
+
+    let recovered = ''
+    try {
+      const hash = window.location.hash
+      const qIdx = hash.indexOf('?')
+      if (qIdx !== -1) recovered = new URLSearchParams(hash.slice(qIdx + 1)).get('phone') || ''
+      if (!recovered) recovered = sessionStorage.getItem('samco_kyc_phone') || ''
+    } catch {
+      recovered = ''
     }
-  }, [step, draft.phone])
+    if (recovered) {
+      setDraft((d) => (d.phone ? d : { ...d, phone: recovered }))
+      return
+    }
+    window.location.hash = '#/login'
+  }, [step, draft.phone, setDraft])
 
   const startCamera = async () => {
     setCameraError('')
@@ -439,7 +453,15 @@ export default function KycWizardPage({ step, draft, setDraft }) {
             {/* Main Samco Card Surface (ice-blue + pure white crisp card like Pricing & Recommendations) */}
             <div className="rounded-[28px] sm:rounded-[34px] border border-white/50 bg-[#F4F7FE] p-5 sm:p-8 text-slate-900 shadow-[0_30px_70px_rgba(4,11,36,0.4)]">
               {step === 'details' && (
-                <form action="javascript:void(0)" noValidate onSubmit={goToDocuments} className="space-y-5 animate-fadeUp">
+                <div
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && e.target?.tagName === 'INPUT') {
+                      e.preventDefault()
+                      goToDocuments(e)
+                    }
+                  }}
+                  className="space-y-5 animate-fadeUp"
+                >
                   <div className="flex items-start gap-4">
                     <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#E8EEFC] flex items-center justify-center shrink-0">
                       <Smartphone className="w-6 h-6 sm:w-7 sm:h-7 text-[#1E3A8A]" strokeWidth={1.7} />
@@ -515,17 +537,26 @@ export default function KycWizardPage({ step, draft, setDraft }) {
                       ← Back
                     </a>
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={goToDocuments}
                       className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm sm:text-base font-bold"
                     >
                       Next: Aadhaar &amp; PAN <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
-                </form>
+                </div>
               )}
 
               {step === 'documents' && (
-                <form action="javascript:void(0)" noValidate onSubmit={goToSelfie} className="space-y-5 animate-fadeUp">
+                <div
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && e.target?.tagName === 'INPUT') {
+                      e.preventDefault()
+                      goToSelfie(e)
+                    }
+                  }}
+                  className="space-y-5 animate-fadeUp"
+                >
                   <div className="flex items-start gap-4">
                     <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#E8EEFC] flex items-center justify-center shrink-0">
                       <FileText className="w-6 h-6 sm:w-7 sm:h-7 text-[#1E3A8A]" strokeWidth={1.7} />
@@ -674,13 +705,14 @@ export default function KycWizardPage({ step, draft, setDraft }) {
                       <ArrowLeft className="w-4 h-4" /> Back
                     </a>
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={goToSelfie}
                       className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm sm:text-base font-bold"
                     >
                       Next: Live Selfie <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
-                </form>
+                </div>
               )}
 
               {step === 'selfie' && (

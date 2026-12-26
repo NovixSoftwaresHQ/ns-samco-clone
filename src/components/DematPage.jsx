@@ -208,7 +208,15 @@ function LeadCard({ onStartKyc }) {
       style={{ WebkitBackdropFilter: 'blur(24px)' }}
     >
       {step === 'mobile' && (
-        <form action="javascript:void(0)" noValidate onSubmit={sendOtp} className="animate-fadeUp">
+        <div
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              void sendOtp(e)
+            }
+          }}
+          className="animate-fadeUp"
+        >
           <h2 className="text-center text-[26px] sm:text-[32px] font-semibold leading-snug">Trade Smarter with Free Recommendations</h2>
           <label className="mt-8 flex items-center gap-2 rounded-2xl bg-[#F1F1F3] px-4 h-[64px] text-[20px] text-slate-900 focus-within:ring-2 focus-within:ring-blue-400">
             <span>+91</span>
@@ -242,11 +250,19 @@ function LeadCard({ onStartKyc }) {
             {busy ? 'Checking…' : 'Get OTP'}
           </button>
           <Disclaimer />
-        </form>
+        </div>
       )}
 
       {step === 'otp' && (
-        <form action="javascript:void(0)" noValidate onSubmit={verify} className="animate-fadeUp">
+        <div
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              void verify(e)
+            }
+          }}
+          className="animate-fadeUp"
+        >
           <button type="button" onClick={() => { setStep('mobile'); setError('') }} className="flex items-center gap-1 text-[15px] text-white/80 hover:text-white">
             <ArrowLeft className="w-4 h-4" /> Change number
           </button>
@@ -286,7 +302,7 @@ function LeadCard({ onStartKyc }) {
               <button type="button" onClick={() => checkPhoneOnBackend(mobile)} className="underline hover:text-white">Resend WhatsApp OTP</button>
             )}
           </p>
-        </form>
+        </div>
       )}
 
       {step === 'done' && (
